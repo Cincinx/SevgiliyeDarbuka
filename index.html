@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARBUKA — Ritim Ustası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;700&family=Noto+Sans:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0a0c;
+  --bg2:      #111116;
+  --bg3:      #1a1a22;
+  --panel:    #16161e;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.14);
+  --dom:      #f5a623;
+  --tek:      #e84040;
+  --ka:       #2ecf8a;
+  --sek:      #8b5cf6;
+  --gold:     #f5a623;
+  --text:     #f0eee8;
+  --text2:    #9896a0;
+  --text3:    #5a5868;
+  --r: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans',sans-serif;overflow:hidden;}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;}
+#nav{display:flex;align-items:stretch;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;padding:0 4px;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;transition:all .2s;}
+.nav-btn .nav-ico{font-size:16px;}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+#pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;}
+.page.active{display:flex;}
+
+/* ── TYPOGRAPHY ── */
+.display{font-family:'Bebas Neue',sans-serif;letter-spacing:2px;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ── CARDS & PANELS ── */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);}
+.section-label{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+
+/* ══════════════════════════════════════════
+   METRO PAGE
+══════════════════════════════════════════ */
+#metro-page{flex-direction:row!important;overflow:hidden;}
+
+/* Sidebar */
+#sidebar{width:200px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;}
+#sidebar-head{padding:14px 12px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+#sidebar-head .display{font-size:22px;color:var(--gold);}
+#new-btn{background:none;border:1px solid var(--ka);color:var(--ka);border-radius:5px;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+#new-btn:hover{background:var(--ka);color:#000;}
+#sidebar-scroll{flex:1;overflow-y:auto;padding:8px;}
+#sidebar-scroll::-webkit-scrollbar{width:3px;}
+#sidebar-scroll::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* Sidebar category */
+.sb-cat{font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);padding:10px 4px 4px;font-weight:700;}
+.sb-card{padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;transition:all .15s;}
+.sb-card:hover{background:rgba(255,255,255,.04);}
+.sb-card.active{background:rgba(245,166,35,.1);border-color:rgba(245,166,35,.3);}
+.sb-card .sb-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-card.active .sb-name{color:var(--gold);font-weight:700;}
+.sb-card .sb-meta{font-size:10px;color:var(--text3);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+
+/* Main panel */
+#main-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* Top bar */
+#top-bar{padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;}
+#rhythm-title-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+#rhythm-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--gold);flex:1;}
+.top-tag{font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 8px;border-radius:3px;text-transform:uppercase;}
+#copy-btn,#share-btn{background:none;border:1px solid var(--border2);color:var(--text2);border-radius:5px;padding:4px 12px;font-size:10px;cursor:pointer;font-family:inherit;transition:all .2s;}
+#copy-btn:hover,#share-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* Dizi strip */
+#dizi-row{display:flex;align-items:center;gap:6px;}
+#dizi-label{font-size:8px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;white-space:nowrap;}
+#dizi-strip{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;}
+#dizi-strip::-webkit-scrollbar{display:none;}
+
+/* Editor area */
+#editor-area{flex:1;overflow-y:auto;padding:16px 18px;}
+#editor-area::-webkit-scrollbar{width:3px;}
+#editor-area::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* Info grid */
+#info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.info-field{display:flex;flex-direction:column;gap:3px;}
+.info-field.full{grid-column:1/-1;}
+.info-field label{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+.info-field input{background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'Noto Sans',sans-serif;font-size:12px;padding:6px 10px;outline:none;transition:border-color .2s;}
+.info-field input:focus{border-color:rgba(245,166,35,.4);}
+.info-field input[readonly]{border-color:transparent;background:transparent;color:var(--text2);padding-left:0;}
+
+/* Controls bar */
+#ctrl-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;}
+.ctrl-group{display:flex;align-items:center;gap:6px;}
+.ctrl-label{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+#tempo-slider{-webkit-appearance:none;appearance:none;width:100px;height:3px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;}
+#tempo-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 0 8px rgba(245,166,35,.5);}
+#tempo-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);min-width:72px;}
+.zaman-sel{background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;padding:5px 8px;font-family:'IBM Plex Mono',monospace;outline:none;cursor:pointer;}
+.steps-group{display:flex;gap:2px;}
+.step-opt{background:none;border:1px solid var(--border);color:var(--text3);border-radius:4px;padding:4px 8px;font-size:10px;font-family:'IBM Plex Mono',monospace;cursor:pointer;transition:all .15s;}
+.step-opt.active{border-color:var(--gold);color:var(--gold);background:rgba(245,166,35,.1);}
+#play-btn{margin-left:auto;padding:9px 28px;border-radius:7px;border:2px solid var(--gold);background:none;color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;transition:all .2s;min-width:100px;text-align:center;}
+#play-btn.playing{background:var(--gold);color:#000;}
+#play-btn.counting{background:var(--gold);color:#000;font-size:28px;}
+
+/* Legend */
+#legend{display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+.legend-hint{margin-left:auto;font-size:9px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+
+/* Sequencer grid */
+#seq-wrap{overflow-x:auto;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;}
+#seq-wrap::-webkit-scrollbar{height:3px;}
+#seq-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+.seq-beat-header{display:flex;margin-left:56px;margin-bottom:5px;}
+.beat-num{font-size:9px;font-weight:700;color:var(--text3);font-family:'IBM Plex Mono',monospace;text-align:center;}
+.seq-row{display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+.seq-row-label{width:52px;flex-shrink:0;display:flex;align-items:center;gap:5px;}
+.seq-row-label .rl-letter{font-family:'Bebas Neue',sans-serif;font-size:18px;}
+.seq-row-label .rl-name{font-size:8px;color:var(--text3);}
+.seq-cells{display:flex;gap:2px;}
+.seq-sep{width:5px;flex-shrink:0;}
+.seq-cell{width:22px;height:30px;border-radius:4px;cursor:pointer;flex-shrink:0;border:1px solid var(--border);background:rgba(255,255,255,.02);transition:all .06s;display:flex;align-items:center;justify-content:center;position:relative;}
+.seq-cell:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05);}
+.seq-cell.active{border-width:2px;}
+.seq-cell.playhead{outline:2px solid rgba(255,255,255,.6);outline-offset:1px;}
+.seq-cell .cell-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);}
+
+/* Bottom action bar */
+#action-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sound-test-btn{padding:5px 12px;border-radius:5px;border:1.5px solid;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:all .15s;}
+.sound-test-btn:hover{opacity:.8;}
+.action-right{margin-left:auto;display:flex;gap:6px;}
+.action-btn{padding:5px 14px;border-radius:5px;border:1px solid;font-size:10px;cursor:pointer;font-family:inherit;transition:all .15s;}
+
+/* Dizi chip */
+.dizi-chip{min-width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;font-family:'IBM Plex Mono',monospace;border:1px solid;transition:all .08s;}
+.dizi-chip.ph{outline:2px solid rgba(255,255,255,.7);transform:scale(1.1);}
+.dizi-sep{width:1px;height:18px;background:var(--border);flex-shrink:0;margin:0 1px;}
+
+/* ══════════════════════════════════════════
+   NOTE HIGHWAY (LEARN PAGE)
+══════════════════════════════════════════ */
+#learn-page{background:var(--bg);}
+#highway-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+#highway-header{padding:14px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg2);flex-shrink:0;}
+#hw-title{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);}
+#hw-lesson-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:6px 10px;font-size:12px;font-family:inherit;outline:none;flex:1;max-width:280px;}
+#hw-tempo-display{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);}
+#hw-start-btn{margin-left:auto;padding:8px 24px;border-radius:7px;border:2px solid var(--gold);background:none;color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+#hw-start-btn.running{background:var(--tek);border-color:var(--tek);color:#fff;}
+
+/* Score bar */
+#score-bar{display:flex;gap:20px;padding:8px 18px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.score-item{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.score-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);}
+.score-lbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+#combo-display{margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--gold);align-self:center;transition:transform .1s;}
+#combo-display.pop{transform:scale(1.3);}
+
+/* Highway canvas area */
+#highway-canvas-wrap{flex:1;position:relative;overflow:hidden;}
+#highway-canvas{position:absolute;inset:0;width:100%;height:100%;}
+
+/* Hit zone */
+#hit-zone{position:absolute;bottom:80px;left:0;right:0;height:3px;background:rgba(255,255,255,.15);}
+#hit-zone::before{content:'';position:absolute;inset:-8px;background:rgba(255,255,255,.03);}
+
+/* Drum pads */
+#drum-pads{position:absolute;bottom:0;left:0;right:0;height:76px;display:flex;background:var(--bg2);border-top:1px solid var(--border);}
+.drum-pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border:none;background:none;border-right:1px solid var(--border);transition:all .08s;user-select:none;}
+.drum-pad:last-child{border-right:none;}
+.drum-pad:active,.drum-pad.hit{filter:brightness(1.3);}
+.drum-pad .pad-letter{font-family:'Bebas Neue',sans-serif;font-size:28px;}
+.drum-pad .pad-name{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+.drum-pad .pad-key{font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--text3);margin-top:2px;padding:1px 5px;border:1px solid var(--border);border-radius:3px;}
+
+/* Feedback popup */
+.hit-feedback{position:absolute;pointer-events:none;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;animation:hitpop .5s ease-out forwards;}
+@keyframes hitpop{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-40px) scale(.7);}}
+
+/* ══════════════════════════════════════════
+   MIC PAGE
+══════════════════════════════════════════ */
+#mic-page{padding:20px;align-items:center;}
+#mic-inner{width:100%;max-width:480px;}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:3px;color:var(--gold);margin-bottom:4px;}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:20px;}
+
+#mic-rhythm-sel{width:100%;padding:10px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;font-family:inherit;outline:none;margin-bottom:14px;}
+
+/* Mic circle */
+#mic-ring-wrap{position:relative;width:130px;height:130px;margin:0 auto 16px;cursor:pointer;}
+#mic-ring-svg{width:130px;height:130px;}
+#mic-ring-progress{stroke-dasharray:0 346;transition:stroke-dasharray .1s linear;}
+#mic-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#mic-icon{font-size:36px;transition:transform .1s;}
+#mic-ring-wrap:hover #mic-icon{transform:scale(1.1);}
+#mic-status-text{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-top:3px;}
+
+/* Vol bar */
+#vol-bar-wrap{height:5px;border-radius:3px;background:var(--border2);overflow:hidden;margin-bottom:8px;}
+#vol-bar{height:100%;background:linear-gradient(90deg,var(--ka),var(--gold),var(--tek));width:0%;transition:width .04s;border-radius:3px;}
+#mic-timer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:14px;min-height:16px;}
+
+#mic-toggle-btn{width:100%;padding:11px;border-radius:var(--r);border:2px solid var(--tek);background:none;color:var(--tek);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;margin-bottom:16px;transition:all .2s;}
+#mic-toggle-btn.active{background:var(--tek);color:#fff;}
+
+/* Score result */
+#mic-result{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;text-align:center;}
+#result-score{font-family:'Bebas Neue',sans-serif;font-size:72px;line-height:1;color:var(--gold);}
+#result-grade{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-top:2px;margin-bottom:12px;}
+#result-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.result-item{background:var(--bg3);border-radius:6px;padding:8px;}
+.result-item-val{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--text);}
+.result-item-lbl{font-size:9px;color:var(--text3);letter-spacing:1px;}
+
+/* History */
+#history-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.history-row{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:6px;padding:9px 12px;margin-bottom:5px;}
+.history-score{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);min-width:38px;}
+.history-info{flex:1;}
+.history-name{font-size:12px;color:var(--text);}
+.history-date{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+.history-dur{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+
+/* ══════════════════════════════════════════
+   GELİŞİM PAGE
+══════════════════════════════════════════ */
+#gelisim-page{padding:16px 20px;}
+#gelisim-inner{max-width:640px;margin:0 auto;width:100%;}
+#gelisim-top{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+#level-ring{position:relative;width:110px;height:110px;flex-shrink:0;}
+#level-ring svg{width:110px;height:110px;}
+#level-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#level-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gold);line-height:1;}
+#level-lbl{font-size:8px;letter-spacing:2px;color:var(--text3);}
+#streak-display{flex:1;min-width:100px;background:linear-gradient(135deg,rgba(245,166,35,.15),rgba(245,166,35,.05));border:1px solid rgba(245,166,35,.3);border-radius:var(--r);padding:12px 16px;text-align:center;}
+#streak-fire{font-size:28px;}
+#streak-num{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);line-height:1;}
+#streak-lbl{font-size:9px;color:var(--text2);letter-spacing:1px;}
+#xp-bar-wrap{width:100%;}
+#xp-label{font-size:10px;color:var(--text2);margin-bottom:5px;font-weight:700;}
+#xp-bar-bg{height:8px;background:var(--border2);border-radius:4px;overflow:hidden;}
+#xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ffd060);border-radius:4px;transition:width .5s ease;}
+#xp-sub{font-size:9px;color:var(--text3);margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+
+#stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:28px;}
+.stat-lbl{font-size:9px;color:var(--text3);letter-spacing:1px;margin-top:2px;}
+
+/* Rhythm mastery */
+#mastery-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.mastery-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.mastery-name{font-size:12px;color:var(--text);width:100px;flex-shrink:0;}
+.mastery-bar-bg{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden;}
+.mastery-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.mastery-stars{font-size:11px;width:48px;text-align:right;flex-shrink:0;}
+
+/* Mini bars */
+#mini-bars{display:flex;align-items:flex-end;gap:3px;height:60px;margin-bottom:14px;}
+.mini-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.mini-bar{width:100%;border-radius:2px 2px 0 0;min-height:2px;}
+.mini-bar-val{font-size:7px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+
+/* Badges */
+#badge-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+#badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.badge-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px 6px;text-align:center;transition:all .2s;}
+.badge-card.earned{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.06);}
+.badge-icon{font-size:20px;margin-bottom:4px;}
+.badge-name{font-size:9px;color:var(--text2);}
+.badge-card:not(.earned){opacity:.3;}
+
+/* ══════════════════════════════════════════
+   COMMUNITY (Ritim Paylaş) PAGE
+══════════════════════════════════════════ */
+#community-page{padding:16px 20px;}
+#community-inner{max-width:600px;margin:0 auto;width:100%;}
+.comm-tabs{display:flex;gap:4px;margin-bottom:14px;}
+.comm-tab{flex:1;padding:8px;border-radius:5px;border:1px solid var(--border);background:none;color:var(--text2);font-size:11px;cursor:pointer;font-family:inherit;transition:all .2s;}
+.comm-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(245,166,35,.08);}
+.comm-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s;}
+.comm-card:hover{border-color:var(--border2);background:var(--bg3);}
+.comm-card-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.comm-card-info{flex:1;}
+.comm-card-name{font-size:13px;font-weight:500;color:var(--text);}
+.comm-card-meta{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.comm-card-likes{font-size:12px;color:var(--text3);}
+.comm-share-btn{width:100%;padding:11px;border-radius:var(--r);border:2px dashed var(--border2);background:none;color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;margin-bottom:12px;}
+.comm-share-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 18px;font-size:12px;color:var(--text);opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── SHARE MODAL ── */
+#share-modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:center;justify-content:center;}
+#share-modal.open{display:flex;}
+#share-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:24px;width:320px;}
+#share-box h3{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);margin-bottom:12px;}
+#share-link-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 10px;outline:none;margin-bottom:10px;}
+.share-modal-btns{display:flex;gap:6px;}
+.share-modal-btns button{flex:1;padding:8px;border-radius:5px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;font-family:inherit;font-size:11px;transition:all .2s;}
+.share-modal-btns button.primary{border-color:var(--gold);color:var(--gold);}
+.share-modal-btns button:hover{background:rgba(255,255,255,.05);}
+
+/* Countdown overlay */
+#countdown-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;}
+#countdown-overlay.show{display:flex;}
+#countdown-num{font-family:'Bebas Neue',sans-serif;font-size:120px;color:var(--gold);line-height:1;animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+#countdown-rhythm{font-size:18px;color:var(--text2);letter-spacing:3px;}
+
+/* Scrollbar global */
+*::-webkit-scrollbar{width:4px;height:4px;}
+*::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── YAZAL.NET İMZA ── */
+#yazal-sig{position:fixed;bottom:6px;right:10px;font-size:9px;color:var(--text3);letter-spacing:1.5px;font-family:'IBM Plex Mono',monospace;z-index:10;opacity:.45;pointer-events:none;}
+
+/* ── MİC GERI SAYIM OVERLAY ── */
+#mic-countdown{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+#mic-countdown.show{display:flex;}
+#mic-cd-num{font-family:'Bebas Neue',sans-serif;font-size:100px;color:var(--gold);line-height:1;animation:pulse 1s ease-in-out infinite;}
+#mic-cd-text{font-size:13px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;}
+#mic-cd-pattern{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+.mic-cd-chip{padding:6px 14px;border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;border:2px solid;}
+
+/* ── FEEDBACK CARD ── */
+#feedback-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;display:none;}
+#feedback-card.show{display:block;}
+#feedback-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;font-weight:700;}
+.fb-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.fb-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.fb-body{flex:1;}
+.fb-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.fb-text{font-size:12px;color:var(--text2);line-height:1.55;}
+
+/* ── MOBİL RESPONSIVE ── */
+@media(max-width:600px){
+  /* Nav */
+  .nav-btn{font-size:7px;padding:8px 2px;}
+  .nav-btn .nav-ico{font-size:18px;}
+
+  /* Metro: sidebar gizle, tek kolon yap */
+  #metro-page{flex-direction:column!important;}
+  #sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;height:auto;overflow:hidden;}
+  #sidebar-head{padding:8px 10px;flex-shrink:0;}
+  #sidebar-scroll{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px 8px;flex-direction:row;}
+  #scontent{display:flex;flex-direction:row;gap:5px;white-space:nowrap;}
+  .sb-cat{display:none;}
+  .sb-card{min-width:90px;padding:5px 8px;margin-bottom:0;flex-shrink:0;}
+  .sb-card .sb-name{font-size:11px;}
+  .sb-card .sb-meta{font-size:9px;}
+
+  /* Main panel */
+  #top-bar{padding:8px 12px;}
+  #rhythm-title{font-size:20px;}
+  #copy-btn,#share-btn{padding:3px 8px;font-size:9px;}
+  #editor-area{padding:10px 12px;}
+
+  /* Info grid tek kolon */
+  #info-grid{grid-template-columns:1fr;}
+  .info-field.full{grid-column:1;}
+
+  /* Ctrl bar wrap */
+  #ctrl-bar{gap:6px;padding:8px 10px;}
+  #tempo-slider{width:70px;}
+  .steps-group{gap:1px;}
+  .step-opt{padding:3px 6px;font-size:9px;}
+  #play-btn{padding:8px 16px;font-size:15px;min-width:80px;}
+
+  /* Sequencer: smaller cells */
+  .seq-cell{width:18px;height:26px;}
+  .seq-row-label{width:44px;}
+  .seq-row-label .rl-letter{font-size:15px;}
+
+  /* Action bar */
+  #action-bar{flex-wrap:wrap;gap:5px;}
+  .sound-test-btn{padding:4px 8px;font-size:9px;}
+
+  /* Mic page */
+  #mic-inner{padding:0;}
+  #mic-page{padding:14px;}
+  #result-score{font-size:56px;}
+  #result-breakdown{grid-template-columns:1fr 1fr;}
+
+  /* Gelişim */
+  #gelisim-page{padding:12px 14px;}
+  #stat-grid{grid-template-columns:1fr 1fr;}
+  #badge-grid{grid-template-columns:repeat(3,1fr);}
+
+  /* Highway header */
+  #highway-header{flex-wrap:wrap;gap:6px;padding:8px 10px;}
+  #hw-lesson-select{width:100%;max-width:100%;}
+  #hw-start-btn{width:100%;}
+  #score-bar{gap:10px;padding:6px 10px;}
+  .score-val{font-size:18px;}
+  #combo-display{font-size:28px;}
+
+  /* Drum pads bigger touch targets */
+  #drum-pads{height:88px;}
+  .drum-pad .pad-letter{font-size:32px;}
+  .drum-pad .pad-key{display:none;}
+
+  /* Share modal */
+  #share-box{width:90vw;padding:16px;}
+
+  /* Yazal sig */
+  #yazal-sig{bottom:92px;right:8px;}
+
+  /* Community */
+  #community-page{padding:12px 14px;}
+  .comm-card{gap:8px;}
+
+  /* Gelisim top */
+  #gelisim-top{gap:10px;}
+}</style>
+</head>
+<body>
+<div id="app">
+  <nav id="nav">
+    <button class="nav-btn active" data-page="metro">
+      <span class="nav-ico">🥁</span>METRONOM
+    </button>
+    <button class="nav-btn" data-page="learn">
+      <span class="nav-ico">🎯</span>ÖĞREN
+    </button>
+    <button class="nav-btn" data-page="mic">
+      <span class="nav-ico">🎤</span>PUAN
+    </button>
+    <button class="nav-btn" data-page="gelisim">
+      <span class="nav-ico">📈</span>GELİŞİM
+    </button>
+    <button class="nav-btn" data-page="community">
+      <span class="nav-ico">🌐</span>TOPLULUK
+    </button>
+  </nav>
+
+  <div id="pages">
+    <!-- ── METRO PAGE ── -->
+    <div id="metro-page" class="page active">
+      <div id="sidebar">
+        <div id="sidebar-head">
+          <span class="display" style="font-size:18px;color:var(--gold)">RİTİMLER</span>
+          <button id="new-btn">+ YENİ</button>
+        </div>
+        <div id="sidebar-scroll">
+          <div id="scontent"></div>
+        </div>
+      </div>
+      <div id="main-panel">
+        <div id="top-bar">
+          <div id="rhythm-title-row">
+            <div id="rhythm-title">—</div>
+            <span id="rhythm-tag" class="top-tag"></span>
+            <button id="copy-btn">Kopyala</button>
+            <button id="share-btn">Paylaş →</button>
+          </div>
+          <div id="dizi-row">
+            <span id="dizi-label">Dizi</span>
+            <div id="dizi-strip"></div>
+          </div>
+        </div>
+        <div id="editor-area">
+          <div id="info-grid"></div>
+          <div id="ctrl-bar">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Tempo</span>
+              <input type="range" id="tempo-slider" min="40" max="240" value="96">
+              <span id="tempo-val">96 BPM</span>
+            </div>
+            <div class="ctrl-group">
+              <span class="ctrl-label">Zaman</span>
+              <select class="zaman-sel" id="zaman-sel"></select>
+            </div>
+            <div class="ctrl-group">
+              <span class="ctrl-label">Adım</span>
+              <div class="steps-group" id="steps-group"></div>
+            </div>
+            <button id="play-btn">▶ BAŞLAT</button>
+          </div>
+          <div id="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--dom)"></div>D — Dom</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--tek)"></div>T — Tek</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--ka)"></div>K — Ka</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--sek)"></div>S — Sek</div>
+            <span class="legend-hint">sol tık = aç/kapat · sağ tık = test</span>
+          </div>
+          <div id="seq-wrap">
+            <div class="seq-beat-header" id="beat-header"></div>
+            <div id="seq-grid"></div>
+          </div>
+          <div id="action-bar">
+            <span style="font-size:9px;color:var(--text3);letter-spacing:1px;">SES TEST</span>
+            <button class="sound-test-btn" style="border-color:var(--dom);color:var(--dom);background:rgba(245,166,35,.1)" onclick="APP.playSound('D')">D Dom</button>
+            <button class="sound-test-btn" style="border-color:var(--tek);color:var(--tek);background:rgba(232,64,64,.1)" onclick="APP.playSound('T')">T Tek</button>
+            <button class="sound-test-btn" style="border-color:var(--ka);color:var(--ka);background:rgba(46,207,138,.1)" onclick="APP.playSound('K')">K Ka</button>
+            <button class="sound-test-btn" style="border-color:var(--sek);color:var(--sek);background:rgba(139,92,246,.1)" onclick="APP.playSound('S')">S Sek</button>
+            <div class="action-right" id="action-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEARN PAGE ── -->
+    <div id="learn-page" class="page">
+      <div id="highway-header">
+        <div id="hw-title">NOTE HIGHWAY</div>
+        <select id="hw-lesson-select"></select>
+        <span id="hw-tempo-display"></span>
+        <button id="hw-start-btn">▶ BAŞLAT</button>
+      </div>
+      <div id="score-bar">
+        <div class="score-item"><div class="score-val" id="hw-score">0</div><div class="score-lbl">Puan</div></div>
+        <div class="score-item"><div class="score-val" id="hw-perfect">0</div><div class="score-lbl">Mükemmel</div></div>
+        <div class="score-item"><div class="score-val" id="hw-good">0</div><div class="score-lbl">İyi</div></div>
+        <div class="score-item"><div class="score-val" id="hw-miss">0</div><div class="score-lbl">Kaçırdı</div></div>
+        <div id="combo-display">0x</div>
+      </div>
+      <div id="highway-canvas-wrap">
+        <canvas id="highway-canvas"></canvas>
+        <div id="hit-zone"></div>
+        <div id="drum-pads">
+          <button class="drum-pad" data-v="D" style="color:var(--dom)">
+            <span class="pad-letter" style="color:var(--dom)">D</span>
+            <span class="pad-name">Dom</span>
+            <span class="pad-key">A</span>
+          </button>
+          <button class="drum-pad" data-v="T" style="color:var(--tek)">
+            <span class="pad-letter" style="color:var(--tek)">T</span>
+            <span class="pad-name">Tek</span>
+            <span class="pad-key">S</span>
+          </button>
+          <button class="drum-pad" data-v="K" style="color:var(--ka)">
+            <span class="pad-letter" style="color:var(--ka)">K</span>
+            <span class="pad-name">Ka</span>
+            <span class="pad-key">D</span>
+          </button>
+          <button class="drum-pad" data-v="S" style="color:var(--sek)">
+            <span class="pad-letter" style="color:var(--sek)">S</span>
+            <span class="pad-name">Sek</span>
+            <span class="pad-key">F</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MIC PAGE ── -->
+    <div id="mic-page" class="page">
+      <div id="mic-inner">
+        <div class="page-title">RİTİM PUANI AL</div>
+        <div class="page-sub">Ritimini seç · Mikrofona çal · Anında geri bildirim al</div>
+        <select id="mic-rhythm-sel"></select>
+        <div id="mic-ring-wrap" onclick="APP.toggleMic()">
+          <svg id="mic-ring-svg" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="55" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>
+            <circle id="mic-ring-progress" cx="65" cy="65" r="55" fill="none" stroke="#f5a623" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 346" transform="rotate(-90 65 65)"/>
+          </svg>
+          <div id="mic-center">
+            <div id="mic-icon">🎙️</div>
+            <div id="mic-status-text">BAŞLAMAK İÇİN TIK</div>
+          </div>
+        </div>
+        <div id="vol-bar-wrap"><div id="vol-bar"></div></div>
+        <div id="mic-timer"></div>
+        <button id="mic-toggle-btn" onclick="APP.toggleMic()">MİKROFONU AÇ</button>
+        <div id="mic-result">
+          <div id="result-score">—</div>
+          <div id="result-grade">Henüz seans yok</div>
+          <div id="result-breakdown">
+            <div class="result-item"><div class="result-item-val" id="r-rhythm">—</div><div class="result-item-lbl">Ritim</div></div>
+            <div class="result-item"><div class="result-item-val" id="r-hit">—</div><div class="result-item-lbl">Vuruş</div></div>
+            <div class="result-item"><div class="result-item-val" id="r-tempo">—</div><div class="result-item-lbl">Tempo</div></div>
+            <div class="result-item"><div class="result-item-val" id="r-energy">—</div><div class="result-item-lbl">Enerji</div></div>
+          </div>
+        </div>
+        <div id="feedback-card">
+          <div id="feedback-title">💡 GERİ BİLDİRİM</div>
+          <div id="feedback-items"></div>
+        </div>
+        <div id="history-title">SON SEANSLAR</div>
+        <div id="mic-history"></div>
+      </div>
+    </div>
+
+    <!-- ── GELİŞİM PAGE ── -->
+    <div id="gelisim-page" class="page">
+      <div id="gelisim-inner">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div class="display" style="font-size:32px;color:var(--gold);">GELİŞİM</div>
+        </div>
+        <div id="gelisim-top">
+          <div id="level-ring">
+            <svg viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>
+              <circle id="level-arc" cx="55" cy="55" r="46" fill="none" stroke="#f5a623" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 289" transform="rotate(-90 55 55)"/>
+            </svg>
+            <div id="level-center">
+              <div id="level-num">1</div>
+              <div id="level-lbl">SEVİYE</div>
+            </div>
+          </div>
+          <div id="streak-display">
+            <div id="streak-fire">🔥</div>
+            <div id="streak-num">0</div>
+            <div id="streak-lbl">GÜNLÜK SERİ</div>
+          </div>
+        </div>
+        <div id="xp-bar-wrap" style="margin-bottom:14px;">
+          <div id="xp-label">XP: <span id="xp-current">0</span> / <span id="xp-next">100</span></div>
+          <div id="xp-bar-bg"><div id="xp-bar-fill" style="width:0%"></div></div>
+          <div id="xp-sub">Sonraki seviye için <span id="xp-remain">100</span> XP</div>
+        </div>
+        <div id="stat-grid"></div>
+        <div id="mastery-title">RİTİM USTALĞI</div>
+        <div id="mastery-list" style="margin-bottom:14px;"></div>
+        <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;">SON 10 SEANS</div>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:14px;">
+          <div id="mini-bars"></div>
+        </div>
+        <div id="badge-title">ROZETLER</div>
+        <div id="badge-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── COMMUNITY PAGE ── -->
+    <div id="community-page" class="page">
+      <div id="community-inner">
+        <div class="display" style="font-size:32px;color:var(--gold);margin-bottom:4px;">TOPLULUK</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">Ritim paylaş · Keşfet · Kopyala</div>
+        <div class="comm-tabs">
+          <button class="comm-tab active" data-tab="popular">🔥 Popüler</button>
+          <button class="comm-tab" data-tab="recent">🆕 Yeni</button>
+          <button class="comm-tab" data-tab="mine">👤 Benim</button>
+        </div>
+        <button class="comm-share-btn" id="comm-share-btn">+ Kendi Ritimini Paylaş</button>
+        <div id="community-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Countdown overlay -->
+<div id="countdown-overlay">
+  <div id="countdown-num">5</div>
+  <div id="countdown-rhythm"></div>
+</div>
+
+<!-- Share modal -->
+<div id="share-modal">
+  <div id="share-box">
+    <h3>RİTİMİ PAYLAŞ</h3>
+    <p style="font-size:11px;color:var(--text2);margin-bottom:10px;">Bu link ile ritimini arkadaşlarınla paylaş veya öğrencine gönder.</p>
+    <input type="text" id="share-link-input" readonly>
+    <div class="share-modal-btns">
+      <button onclick="APP.closeShareModal()">Kapat</button>
+      <button class="primary" onclick="APP.copyShareLink()">📋 Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="yazal-sig">YAZAL.NET</div>
+
+<!-- Mic geri sayım overlay -->
+<div id="mic-countdown">
+  <div id="mic-cd-num">3</div>
+  <div id="mic-cd-text">Hazır ol — çalmaya başla!</div>
+  <div id="mic-cd-pattern"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DARBUKA UYGULAMASI — TAM VERSİYON
+// ══════════════════════════════════════════════════════
+
+const APP = (() => {
+'use strict';
+
+// ── Helpers ──────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+const el = (tag, props={}, ...children) => {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  children.forEach(c => e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+  return e;
+};
+
+// ── State ────────────────────────────────────────────
+let state = {
+  doneLessons: [], sessions: [], customPatterns: [],
+  xp: 0, level: 1, streak: 0, lastSessionDate: '',
+  masteryScores: {}, // {patternId: {score:0, sessions:0, best:0}}
+  likedCommunity: []
+};
+try { const s = localStorage.getItem('drb_ultimate'); if(s) state = {...state, ...JSON.parse(s)}; } catch(e){}
+const save = () => { try { localStorage.setItem('drb_ultimate', JSON.stringify(state)); } catch(e){} };
+
+// ── Colors ───────────────────────────────────────────
+const VC = { D:'#f5a623', T:'#e84040', K:'#2ecf8a', S:'#8b5cf6' };
+const VN = { D:'Dom', T:'Tek', K:'Ka', S:'Sek' };
+const ROWS = ['D','T','K','S'];
+
+// ── Audio Engine ─────────────────────────────────────
+const aCtx = new (window.AudioContext || window.webkitAudioContext)();
+let _bufs = {};
+
+// Multi-velocity sampling ile gerçekçi ses sentezi
+// Dom: derin membran modu + sub-bass + pitch envelope
+function makeDOM(velocity=1.0) {
+  const sr = aCtx.sampleRate, dur = 0.6, n = Math.ceil(sr*dur);
+  const buf = aCtx.createBuffer(1, n, sr);
+  const d = buf.getChannelData(0);
+  const modes = [
+    {f:58,  a:1.0,  dc:4.5,  pitchD:0.22},
+    {f:102, a:0.32, dc:8.5,  pitchD:0.15},
+    {f:148, a:0.14, dc:13,   pitchD:0.1},
+    {f:198, a:0.06, dc:18,   pitchD:0.08},
+  ];
+  for(let i=0;i<n;i++){
+    const t=i/sr; let s=0;
+    modes.forEach(m => {
+      const fi = m.f * (1 + m.pitchD * Math.exp(-t*25));
+      s += m.a * Math.sin(2*Math.PI*fi*t) * Math.exp(-m.dc*t);
+    });
+    // noise transient
+    const noise = (Math.random()*2-1) * Math.exp(-t*100) * 0.38;
+    d[i] = (s + noise) * velocity;
+  }
+  return buf;
+}
+// Tek: rim, tiz, sert
+function makeTEK(velocity=1.0) {
+  const sr = aCtx.sampleRate, dur = 0.24, n = Math.ceil(sr*dur);
+  const buf = aCtx.createBuffer(1, n, sr);
+  const d = buf.getChannelData(0);
+  const modes = [
+    {f:380, a:1.0, dc:20}, {f:720, a:0.55, dc:26},
+    {f:1100,a:0.28, dc:34}, {f:1600,a:0.12, dc:45},
+  ];
+  for(let i=0;i<n;i++){
+    const t=i/sr; let s=0;
+    modes.forEach(m => { s += m.a * Math.sin(2*Math.PI*m.f*t) * Math.exp(-m.dc*t); });
+    const noise = (Math.random()*2-1) * Math.exp(-t*180) * 0.6;
+    d[i] = (s + noise) * velocity;
+  }
+  return buf;
+}
+// Ka: hafif rim, sol el
+function makeKA(velocity=1.0) {
+  const sr = aCtx.sampleRate, dur = 0.18, n = Math.ceil(sr*dur);
+  const buf = aCtx.createBuffer(1, n, sr);
+  const d = buf.getChannelData(0);
+  const modes = [
+    {f:340, a:0.8, dc:25}, {f:620, a:0.38, dc:32},
+    {f:940, a:0.16, dc:42},
+  ];
+  for(let i=0;i<n;i++){
+    const t=i/sr; let s=0;
+    modes.forEach(m => { s += m.a * Math.sin(2*Math.PI*m.f*t) * Math.exp(-m.dc*t); });
+    const noise = (Math.random()*2-1) * Math.exp(-t*220) * 0.45;
+    d[i] = (s + noise) * velocity;
+  }
+  return buf;
+}
+// Sek: sürtme, muffled
+function makeSEK(velocity=1.0) {
+  const sr = aCtx.sampleRate, dur = 0.14, n = Math.ceil(sr*dur);
+  const buf = aCtx.createBuffer(1, n, sr);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<n;i++){
+    const t=i/sr;
+    d[i] = ((Math.random()*2-1)*Math.exp(-t*60)*0.7 +
+            Math.sin(2*Math.PI*280*t)*Math.exp(-t*35)*0.4) * velocity;
+  }
+  return buf;
+}
+
+function ensureBufs() {
+  if(!_bufs.D) { _bufs.D = [makeDOM(0.6), makeDOM(0.85), makeDOM(1.0)]; }
+  if(!_bufs.T) { _bufs.T = [makeTEK(0.55), makeTEK(0.8), makeTEK(1.0)]; }
+  if(!_bufs.K) { _bufs.K = [makeKA(0.55),  makeKA(0.8),  makeKA(1.0)]; }
+  if(!_bufs.S) { _bufs.S = [makeSEK(0.5),  makeSEK(0.75), makeSEK(1.0)]; }
+}
+
+function playBuf(v, when, velIdx=2) {
+  ensureBufs();
+  const buf = _bufs[v][Math.min(velIdx, 2)];
+  const src = aCtx.createBufferSource(); src.buffer = buf;
+  // LPF for Dom
+  let node = src;
+  if(v === 'D') {
+    const lpf = aCtx.createBiquadFilter(); lpf.type='lowpass'; lpf.frequency.value=360; lpf.Q.value=0.8;
+    node.connect(lpf); node = lpf;
+  } else if(v === 'T' || v === 'K') {
+    const hpf = aCtx.createBiquadFilter(); hpf.type='highpass'; hpf.frequency.value=180; hpf.Q.value=0.7;
+    node.connect(hpf); node = hpf;
+  }
+  const g = aCtx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(1, when+0.002);
+  g.gain.exponentialRampToValueAtTime(0.001, when+buf.duration*0.92);
+  node.connect(g); g.connect(aCtx.destination);
+  src.start(when); src.stop(when+buf.duration);
+}
+
+function playSound(v, when, vel=2) {
+  const doPlay = () => {
+    ensureBufs();
+    const t = when !== undefined ? when : aCtx.currentTime;
+    playBuf(v, t, vel);
+  };
+  if(aCtx.state === 'suspended') aCtx.resume().then(doPlay);
+  else doPlay();
+}
+
+// Click sound for metronome
+function playClick(when, strong=false) {
+  const o = aCtx.createOscillator(), g = aCtx.createGain();
+  o.type = 'sine'; o.frequency.value = strong ? 1200 : 800;
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(strong ? 0.3 : 0.15, when+0.002);
+  g.gain.exponentialRampToValueAtTime(0.001, when+0.04);
+  o.connect(g); g.connect(aCtx.destination);
+  o.start(when); o.stop(when+0.05);
+}
+
+// ── Data ─────────────────────────────────────────────
+const DEFAULT_PATTERNS = [
+  {id:'sofyan',   name:'Sofyan',    cat:'Usul',      yore:'',              tur:'Klasik Usul',      olcu:'4/4', tempo:86,  info:'En temel darbuka ritmi. Güçlü Dom atışları.',        rows:{D:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],K:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'maqsum',   name:'Maqsum',    cat:'Arap Ritmi', yore:'Orta Doğu',    tur:'Usul',             olcu:'4/4', tempo:96,  info:'Orta Doğu müziğinin kalbi. Dom-Tek-Ka döngüsü.',     rows:{D:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],K:[0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'halay',    name:'Halay',     cat:'Oyun Havası',yore:'Güneydoğu',    tur:'Türk Oyun Havası', olcu:'2/4', tempo:118, info:'Güçlü Dom vurguları. Coşkulu Güneydoğu ritmi.',     rows:{D:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],T:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],K:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'ciftetelli',name:'Çiftetelli',cat:'Oyun Havası',yore:'',           tur:'Türk Oyun Havası', olcu:'4/4', tempo:92,  info:'Çift Dom açılışı. Eğlence ve göbek oyunu.',          rows:{D:[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0],K:[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'fallahi',  name:'Fallahi',   cat:'Arap Ritmi', yore:'Mısır/Filistin',tur:'Halk Ritmi',     olcu:'4/4', tempo:100, info:'Ka senkopları belirgin. Akıcı Mısır ritmi.',          rows:{D:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],K:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'karsilama',name:'Karşılama', cat:'Aksak',      yore:'Trakya',       tur:'Aksak Oyun Havası',olcu:'9/4', tempo:112, info:'9/4\'lük Trakya aksak oyun havası.',                rows:{D:[1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],T:[0,0,1,0,0,0,1,0,0,0,1,0,1,0,0,0],K:[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'duyek',    name:'Düyek',     cat:'Klasik',     yore:'',             tur:'Klasik Türk Usulü',olcu:'8/4', tempo:72,  info:'8/4\'lük ağır Türk usulü. Divan ve fasıl.',          rows:{D:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0],K:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'semai',    name:'Semai',     cat:'Klasik',     yore:'',             tur:'Klasik Türk Usulü',olcu:'3/4', tempo:76,  info:'3/4\'lük zarif ve sakin klasik Türk usulü.',          rows:{D:[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0],K:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'misket',   name:'Misket',    cat:'Oyun Havası',yore:'',             tur:'Türk Oyun Havası', olcu:'9/8', tempo:96,  info:'9/8\'lik sekmeli oyun havası. Senkoplu Dom atışları.',rows:{D:[1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0],K:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'sofrano',  name:'Sofrano',   cat:'Usul',       yore:'',             tur:'Usul',             olcu:'4/4', tempo:108, info:'Kıvrak ve oynak. Ka vuruşu karakteristik.',            rows:{D:[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],K:[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'baladi',   name:'Baladi',    cat:'Arap Ritmi', yore:'Mısır',        tur:'Mısır Halk Ritmi', olcu:'4/4', tempo:88,  info:'Mısır halk müziğinin temeli. Yavaş Dom-Dom açılışı.',rows:{D:[1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0],T:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],K:[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],S:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+  {id:'zaar',     name:'Zaar',      cat:'Arap Ritmi', yore:'Sudan/Mısır',  tur:'Ritüel Ritim',     olcu:'4/4', tempo:104, info:'Sudan ritüel ritmi. Güçlü ve trançlı yapı.',          rows:{D:[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],T:[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],K:[0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0],S:[0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0]}},
+];
+
+const LESSONS = [
+  {id:'l1', lvl:'beg', lvlN:1,  pid:'sofyan',    title:'Sofyan – Temel 4/4',         desc:'Darbuka\'nın temeli. D vuruşu merkezden, T kenardan. Her adımı sayarak çal.',   keys:'A S A S'},
+  {id:'l2', lvl:'beg', lvlN:5,  pid:'halay',     title:'Halay – Güçlü 2/4',          desc:'Güneydoğu oyun havası. Güçlü Dom atışları. Tempo: hızlı, enerjik.',             keys:'A S A S'},
+  {id:'l3', lvl:'beg', lvlN:10, pid:'sofrano',   title:'Sofrano – Ka Vuruşu',        desc:'İlk kez Ka (D tuşu) kullanıyoruz. Ka sağ elin karşısında, sol el.',             keys:'A S D S'},
+  {id:'l4', lvl:'mid', lvlN:20, pid:'maqsum',    title:'Maqsum – Orta Doğu Temeli',  desc:'Dom-Tek-Ka döngüsünde Orta Doğu klasiği. Ka senkoplarına dikkat.',              keys:'A S D S'},
+  {id:'l5', lvl:'mid', lvlN:30, pid:'ciftetelli',title:'Çiftetelli – Çift Dom',       desc:'Çift Dom açılışı. D-D-T-K-T. Eğlence ritmi, hareketli.',                       keys:'A A S D S'},
+  {id:'l6', lvl:'mid', lvlN:40, pid:'fallahi',   title:'Fallahi – Ka Senkop',        desc:'Ka vuruşları belirgin senkop oluşturuyor. Mısır/Filistin köy ritmi.',           keys:'A S D S D'},
+  {id:'l7', lvl:'adv', lvlN:50, pid:'duyek',     title:'Düyek – Klasik Ağırlık',     desc:'8/4\'lük divan ritmi. Ağır ve vakur tempo. Her vuruşa tam baskı.',              keys:'A S S A S'},
+  {id:'l8', lvl:'adv', lvlN:60, pid:'karsilama', title:'Karşılama – 9/4 Aksak',      desc:'Trakya\'nın aksak oyun havası. 9/4\'lük asimetrik yapı.',                       keys:'A S A S A'},
+  {id:'l9', lvl:'adv', lvlN:70, pid:'misket',    title:'Misket – 9/8 Sekmeli',       desc:'Sekmeli yapıda Dom atışları belirgin. 9/8\'lik özgün ritim.',                   keys:'A S A S A'},
+  {id:'l10',lvl:'exp', lvlN:80, pid:'baladi',    title:'Baladi – Mısır Halk',        desc:'Yavaş Dom-Dom açılışı. Mısır halk müziğinin karakteristik ritmi.',              keys:'A A S D S'},
+];
+
+const BADGES = [
+  {id:'b1', icon:'🎯', name:'İlk Vuruş',   cond:s=>s.sessions.length>=1},
+  {id:'b2', icon:'⭐', name:'5 Seans',      cond:s=>s.sessions.length>=5},
+  {id:'b3', icon:'🔟', name:'10 Seans',     cond:s=>s.sessions.length>=10},
+  {id:'b4', icon:'🔥', name:'3 Gün Seri',   cond:s=>s.streak>=3},
+  {id:'b5', icon:'💫', name:'7 Gün Seri',   cond:s=>s.streak>=7},
+  {id:'b6', icon:'🎖️', name:'70+ Puan',     cond:s=>s.sessions.some(x=>x.score>=70)},
+  {id:'b7', icon:'🏆', name:'90+ Puan',     cond:s=>s.sessions.some(x=>x.score>=90)},
+  {id:'b8', icon:'💎', name:'100 Puan',     cond:s=>s.sessions.some(x=>x.score>=100)},
+  {id:'b9', icon:'📚', name:'5 Ders',       cond:s=>s.doneLessons.length>=5},
+  {id:'b10',icon:'🎓', name:'Tüm Dersler',  cond:s=>s.doneLessons.length>=LESSONS.length},
+  {id:'b11',icon:'🥁', name:'Ritim Ustası', cond:s=>Object.values(s.masteryScores||{}).some(m=>m.best>=90)},
+  {id:'b12',icon:'👑', name:'Virtüöz',      cond:s=>Object.values(s.masteryScores||{}).filter(m=>m.best>=85).length>=5},
+];
+
+const STEPS_OPTIONS = [8,16,24,32];
+const ZAMAN_OPTIONS = ['2/4','3/4','4/4','5/4','6/8','7/8','8/4','9/4','9/8','12/8'];
+
+// ── Current pattern state ─────────────────────────────
+let curId = 'sofyan';
+function allPatterns() { return [...DEFAULT_PATTERNS, ...state.customPatterns]; }
+function cur() { return allPatterns().find(p=>p.id===curId) || DEFAULT_PATTERNS[0]; }
+function getSteps(p) { return p.rows && p.rows.D ? p.rows.D.length : 16; }
+function defRows(n) { const r={}; ROWS.forEach(v=>{r[v]=Array(n).fill(0);}); return r; }
+function resizeRows(p,n) {
+  const old=getSteps(p);
+  ROWS.forEach(v=>{
+    if(!p.rows[v]) p.rows[v]=Array(old).fill(0);
+    if(n>old) { for(let i=old;i<n;i++) p.rows[v].push(0); }
+    else p.rows[v]=p.rows[v].slice(0,n);
+  });
+}
+
+// ── Playback ──────────────────────────────────────────
+let playhead=-1, isPlaying=false, sched=null, _countdown=-1, _cdTimer=null;
+
+function stepInt() { return 60/cur().tempo/4; }
+
+function schedAhead() {
+  if(!sched) return;
+  const la=0.12, now=aCtx.currentTime;
+  if(!sched._nb) sched._nb=now;
+  const p=cur(), steps=getSteps(p);
+  while(sched._nb < now+la) {
+    const beat=sched._nb, s=sched._step;
+    ROWS.forEach(v=>{ if(p.rows[v]&&p.rows[v][s]) playBuf(v,beat,2); });
+    sched._nb += stepInt(); sched._ds=s; sched._step=(s+1)%steps;
+  }
+  if(playhead !== sched._ds) { playhead=sched._ds; updateGrid(); updateDiziStrip(); }
+}
+
+function startPlay() {
+  if(aCtx.state==='suspended') aCtx.resume();
+  sched = {_nb:aCtx.currentTime, _step:0, _ds:0};
+  sched._iv = setInterval(schedAhead,18);
+  isPlaying=true; updatePlayBtn();
+}
+function stopPlay() {
+  if(sched&&sched._iv) clearInterval(sched._iv);
+  if(_cdTimer) { clearTimeout(_cdTimer); _cdTimer=null; }
+  _countdown=-1; sched=null; playhead=-1; isPlaying=false;
+  updatePlayBtn(); updateGrid(); updateDiziStrip();
+}
+
+function togglePlay() {
+  if(isPlaying||_countdown>0) { stopPlay(); return; }
+  // 5'ten geri say
+  _countdown=5;
+  const rn=$('countdown-rhythm'); if(rn) rn.textContent=cur().name.toUpperCase();
+  $('countdown-overlay').classList.add('show');
+  updatePlayBtn();
+  function tick() {
+    if(_countdown<=0) {
+      _countdown=-1; _cdTimer=null;
+      $('countdown-overlay').classList.remove('show');
+      updatePlayBtn(); startPlay(); return;
+    }
+    const cn=$('countdown-num'); if(cn) cn.textContent=_countdown;
+    if(aCtx.state==='suspended') aCtx.resume();
+    playClick(aCtx.currentTime, _countdown===5);
+    _countdown--;
+    _cdTimer=setTimeout(tick,1000);
+  }
+  tick();
+}
+
+function updatePlayBtn() {
+  const pb=$('play-btn'); if(!pb) return;
+  pb.className='';
+  if(_countdown>0) {
+    pb.textContent=_countdown; pb.className='counting';
+  } else if(isPlaying) {
+    pb.textContent='⏹ DURDUR'; pb.className='playing';
+  } else {
+    pb.textContent='▶ BAŞLAT';
+  }
+}
+
+// ── Sequencer Grid ─────────────────────────────────────
+function updateGrid() {
+  const grid=$('seq-grid'), header=$('beat-header'); if(!grid||!header) return;
+  grid.innerHTML=''; header.innerHTML='';
+  const p=cur(), steps=getSteps(p);
+
+  // Beat header
+  header.style.cssText='display:flex;margin-left:56px;margin-bottom:5px;';
+  for(let g=0;g<steps;g+=4) {
+    const w = 4*24 + 3*2 + (g>0?5:0);
+    const lbl=document.createElement('div');
+    lbl.style.cssText=`width:${4*24+3*2}px;font-size:9px;font-weight:700;color:var(--text3);text-align:center;font-family:'IBM Plex Mono',monospace;margin-left:${g>0?5:0}px;`;
+    lbl.textContent=Math.floor(g/4)+1;
+    header.appendChild(lbl);
+  }
+
+  ROWS.forEach(v=>{
+    const row=document.createElement('div'); row.className='seq-row';
+    const lbl=document.createElement('div'); lbl.className='seq-row-label';
+    lbl.innerHTML=`<span class="rl-letter" style="color:${VC[v]}">${v}</span><span class="rl-name">${VN[v]}</span>`;
+    row.appendChild(lbl);
+    const cells=document.createElement('div'); cells.className='seq-cells';
+
+    for(let i=0;i<steps;i++){
+      if(i>0&&i%4===0){const sep=document.createElement('div');sep.className='seq-sep';cells.appendChild(sep);}
+      const active=p.rows[v]&&p.rows[v][i];
+      const isCur=i===playhead;
+      const cell=document.createElement('div'); cell.className='seq-cell';
+      if(active) {
+        cell.classList.add('active');
+        cell.style.background=VC[v]+'cc';
+        cell.style.borderColor=VC[v];
+        const dot=document.createElement('div'); dot.className='cell-dot'; cell.appendChild(dot);
+      }
+      if(isCur) {
+        cell.classList.add('playhead');
+        if(active) cell.style.boxShadow=`0 0 10px ${VC[v]}`;
+      }
+      cell.onclick=()=>{
+        if(!p.rows[v]) p.rows[v]=Array(steps).fill(0);
+        p.rows[v][i]=p.rows[v][i]?0:1; save();
+        if(p.rows[v][i]) playSound(v);
+        updateGrid(); updateDiziStrip();
+      };
+      cell.oncontextmenu=e=>{e.preventDefault(); playSound(v);};
+      cells.appendChild(cell);
+    }
+    row.appendChild(cells); grid.appendChild(row);
+  });
+}
+
+function updateDiziStrip() {
+  const strip=$('dizi-strip'); if(!strip) return;
+  strip.innerHTML='';
+  const p=cur(), steps=getSteps(p);
+  for(let i=0;i<steps;i++){
+    if(i>0&&i%4===0){const sep=document.createElement('div');sep.className='dizi-sep';strip.appendChild(sep);}
+    let hit=null; ROWS.forEach(v=>{if(p.rows[v]&&p.rows[v][i])hit=v;});
+    const chip=document.createElement('div');
+    chip.className='dizi-chip'+(i===playhead?' ph':'');
+    chip.style.borderColor=hit?VC[hit]+'80':'rgba(255,255,255,.07)';
+    chip.style.background=hit?VC[hit]+'28':'rgba(255,255,255,.02)';
+    chip.style.color=hit?VC[hit]:'var(--text3)';
+    chip.textContent=hit||'·';
+    strip.appendChild(chip);
+  }
+}
+
+// ── Pattern Info Editor ────────────────────────────────
+function renderInfoGrid() {
+  const ig=$('info-grid'); if(!ig) return;
+  ig.innerHTML='';
+  const p=cur();
+  function mkF(lbl,val,onChange,full) {
+    const w=document.createElement('div'); w.className='info-field'+(full?' full':'');
+    const l=document.createElement('label'); l.textContent=lbl;
+    const inp=document.createElement('input'); inp.value=val||''; inp.readOnly=!p.editable;
+    if(p.editable&&onChange) inp.oninput=e=>{onChange(e.target.value);save();};
+    w.appendChild(l); w.appendChild(inp);
+    return w;
+  }
+  ig.appendChild(mkF('RİTİM ADI', p.name, v=>{p.name=v;$('rhythm-title').textContent=v;renderSidebar();}, true));
+  ig.appendChild(mkF('SANATÇI / KAYNAK', p.sanatci||p.cat||'', v=>p.sanatci=v));
+  ig.appendChild(mkF('YÖRE / BÖLGE', p.yore||'', v=>p.yore=v));
+  ig.appendChild(mkF('TÜR', p.tur||'', v=>p.tur=v));
+  ig.appendChild(mkF('NOTLAR', p.info||'', v=>p.info=v, true));
+}
+
+function renderCtrlBar() {
+  const p=cur();
+  const ts=$('tempo-slider'); if(ts){ts.value=p.tempo;}
+  const tv=$('tempo-val'); if(tv) tv.textContent=p.tempo+' BPM';
+  // Zaman select
+  const zs=$('zaman-sel'); if(zs){
+    zs.innerHTML=''; ZAMAN_OPTIONS.forEach(t=>{
+      const o=document.createElement('option');o.value=t;o.textContent=t;if(t===p.olcu)o.selected=true;zs.appendChild(o);
+    });
+    zs.onchange=e=>{p.olcu=e.target.value;save();};
+  }
+  // Steps
+  const sg=$('steps-group'); if(sg){
+    sg.innerHTML=''; const steps=getSteps(p);
+    STEPS_OPTIONS.forEach(n=>{
+      const b=document.createElement('button'); b.className='step-opt'+(steps===n?' active':'');
+      b.textContent=n;
+      b.onclick=()=>{if(!p.editable)return;resizeRows(p,n);save();renderAll();};
+      if(!p.editable) b.disabled=true;
+      sg.appendChild(b);
+    });
+  }
+  // Action right
+  const ar=$('action-right'); if(ar){
+    ar.innerHTML='';
+    if(p.editable){
+      const cl=document.createElement('button');cl.className='action-btn';cl.style.cssText='border-color:var(--border2);color:var(--text3);';cl.textContent='Temizle';
+      cl.onclick=()=>{ROWS.forEach(v=>{p.rows[v]=Array(getSteps(p)).fill(0);});save();updateGrid();updateDiziStrip();};
+      const dl=document.createElement('button');dl.className='action-btn';dl.style.cssText='border-color:var(--tek);color:var(--tek);';dl.textContent='🗑 Sil';
+      dl.onclick=()=>{if(!confirm('Bu ritmi sil?'))return;const i=state.customPatterns.findIndex(x=>x.id===curId);if(i>=0)state.customPatterns.splice(i,1);save();curId=DEFAULT_PATTERNS[0].id;renderAll();};
+      ar.appendChild(cl);ar.appendChild(dl);
+    } else {
+      const rst=document.createElement('button');rst.className='action-btn';rst.style.cssText='border-color:var(--gold);color:var(--gold);';rst.textContent='↩ Varsayılan';
+      rst.onclick=()=>{
+        const def=DEFAULT_PATTERNS.find(d=>d.id===p.id);if(!def)return;
+        if(!confirm('Varsayılana dön?'))return;
+        p.rows=JSON.parse(JSON.stringify(def.rows));p.tempo=def.tempo;p.olcu=def.olcu;
+        save();loadPattern(p.id);
+      };
+      ar.appendChild(rst);
+    }
+  }
+  // Tag
+  const tag=$('rhythm-tag'); if(tag){
+    tag.textContent=p.cat||p.tur||'';
+    const col = p.cat==='Arap Ritmi'?'var(--tek)':p.cat==='Oyun Havası'?'var(--ka)':p.cat==='Aksak'?'var(--sek)':'var(--gold)';
+    tag.style.background=col+'22'; tag.style.color=col; tag.style.borderRadius='4px';
+  }
+}
+
+// ── Sidebar ────────────────────────────────────────────
+function renderSidebar() {
+  const sc=$('scontent'); if(!sc) return; sc.innerHTML='';
+  const groups=[
+    {label:'Türk Müziği', ids:['sofyan','halay','ciftetelli','karsilama','misket','sofrano','duyek','semai']},
+    {label:'Arap Ritimleri',ids:['maqsum','fallahi','baladi','zaar']},
+  ];
+  groups.forEach(g=>{
+    const l=document.createElement('div');l.className='sb-cat';l.textContent=g.label;sc.appendChild(l);
+    g.ids.forEach(id=>{
+      const p=DEFAULT_PATTERNS.find(x=>x.id===id);if(!p)return;sc.appendChild(mkSbCard(p));
+    });
+  });
+  if(state.customPatterns.length){
+    const l=document.createElement('div');l.className='sb-cat';l.textContent='Benim Ritimlerim';sc.appendChild(l);
+    state.customPatterns.forEach(p=>sc.appendChild(mkSbCard(p)));
+  }
+}
+function mkSbCard(p){
+  const isA=p.id===curId;
+  const c=document.createElement('div');c.className='sb-card'+(isA?' active':'');
+  c.innerHTML=`<div class="sb-name">${p.name}</div><div class="sb-meta">${p.olcu} · ${p.tempo} BPM</div>`;
+  c.onclick=()=>loadPattern(p.id);
+  return c;
+}
+
+// ── Load pattern ───────────────────────────────────────
+function loadPattern(id) {
+  if(isPlaying||_countdown>0) stopPlay();
+  curId=id; const p=cur();
+  if(!p.rows) p.rows=defRows(16);
+  ROWS.forEach(v=>{if(!p.rows[v])p.rows[v]=Array(getSteps(p)).fill(0);});
+  $('rhythm-title').textContent=p.name;
+  renderSidebar(); renderInfoGrid(); renderCtrlBar();
+  updateGrid(); updateDiziStrip();
+}
+
+function renderAll() { renderSidebar(); renderInfoGrid(); renderCtrlBar(); updateGrid(); updateDiziStrip(); }
+
+// ── New pattern ────────────────────────────────────────
+function addNewPattern() {
+  const id='custom_'+Date.now();
+  const p={id,name:'Yeni Ritim',cat:'Özel',yore:'',tur:'',olcu:'4/4',tempo:100,info:'',sanatci:'',rows:defRows(16),editable:true};
+  state.customPatterns.push(p); save(); curId=id; renderAll();
+}
+
+// ── Tempo slider ───────────────────────────────────────
+function initTempoSlider() {
+  const ts=$('tempo-slider'),tv=$('tempo-val'); if(!ts) return;
+  ts.oninput=e=>{const p=cur();p.tempo=+e.target.value;tv.textContent=e.target.value+' BPM';save();};
+}
+
+// ══════════════════════════════════════════════════════
+//  NOTE HIGHWAY
+// ══════════════════════════════════════════════════════
+let hw = {
+  running:false, notes:[], spawnTime:0, speed:200, hitY:0,
+  score:0, perfect:0, good:0, miss:0, combo:0, maxCombo:0,
+  rafId:null, schedIv:null, step:0, stepTime:0, loopCount:0,
+  pattern:null, tempo:0, totalNotes:0
+};
+const HIT_WINDOW_PERFECT = 80; // ms
+const HIT_WINDOW_GOOD = 160;   // ms
+const LANE_COLORS = {D:'#f5a623',T:'#e84040',K:'#2ecf8a',S:'#8b5cf6'};
+const LANES = ['D','T','K','S'];
+
+let _hwInited=false;
+function initHighway() {
+  const canvas=$('highway-canvas');
+  if(!canvas) return;
+  // Canvas size
+  const resize=()=>{
+    canvas.width=canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+    canvas.height=canvas.offsetHeight||canvas.parentElement.offsetHeight||400;
+    hw.hitY=canvas.height-80-20;
+    hw.speed=Math.max(150,canvas.height*0.45);
+  };
+  resize();
+  if(!_hwInited){
+    _hwInited=true;
+    window.addEventListener('resize',resize);
+    // Lesson select
+    const sel=$('hw-lesson-select'); if(sel){
+      sel.innerHTML='';
+      LESSONS.forEach(l=>{
+        const o=document.createElement('option');o.value=l.id;
+        o.textContent=`${l.lvlN}. ${l.title}`;sel.appendChild(o);
+      });
+      sel.onchange=()=>hwLoadLesson(sel.value);
+    }
+    // Drum pad clicks
+    $$('.drum-pad').forEach(pad=>{
+      const v=pad.dataset.v;
+      pad.addEventListener('pointerdown',()=>hwHit(v,pad));
+    });
+    // Keyboard
+    const keyMap={a:'D',s:'T',d:'K',f:'S',A:'D',S:'T',D:'K',F:'S'};
+    document.addEventListener('keydown',e=>{
+      if(activePage!=='learn') return;
+      const v=keyMap[e.key]; if(v){
+        const pad=document.querySelector(`.drum-pad[data-v="${v}"]`);
+        hwHit(v,pad);
+      }
+    });
+    $('hw-start-btn').onclick=()=>{hw.running?hwStop():hwStart();};
+  }
+  hwLoadLesson(LESSONS[0].id);
+}
+
+function hwLoadLesson(lid) {
+  const lesson=LESSONS.find(l=>l.id===lid); if(!lesson) return;
+  const pat=allPatterns().find(p=>p.id===lesson.pid)||DEFAULT_PATTERNS[0];
+  hw.pattern=pat; hw.tempo=pat.tempo;
+  const td=$('hw-tempo-display'); if(td) td.textContent=pat.tempo+' BPM — '+pat.olcu;
+  hw.notes=[]; hw.score=0; hw.perfect=0; hw.good=0; hw.miss=0; hw.combo=0;
+  updateHwUI();
+  // Draw static lane markers
+  hwRender();
+}
+
+function hwStart() {
+  if(!hw.pattern) return;
+  hw.running=true; hw.notes=[]; hw.step=0;
+  hw.score=0; hw.perfect=0; hw.good=0; hw.miss=0; hw.combo=0; hw.maxCombo=0; hw.loopCount=0;
+  hw.spawnTime=performance.now();
+  $('hw-start-btn').textContent='⏹ DURDUR'; $('hw-start-btn').className='running';
+  if(aCtx.state==='suspended') aCtx.resume();
+  hwScheduleNotes();
+  hw.rafId=requestAnimationFrame(hwLoop);
+}
+
+function hwStop() {
+  hw.running=false;
+  if(hw.rafId) cancelAnimationFrame(hw.rafId);
+  if(hw.schedIv) clearInterval(hw.schedIv);
+  $('hw-start-btn').textContent='▶ BAŞLAT'; $('hw-start-btn').className='';
+  // Award XP
+  if(hw.score>0) { addXP(Math.floor(hw.score/10)); updateStreakAndSave(); }
+  hwRender();
+}
+
+function hwScheduleNotes() {
+  const p=hw.pattern, steps=getSteps(p);
+  const stepMs=(60/hw.tempo/4)*1000; // 16th note in ms
+  // Look-ahead: spawn notes slightly ahead of when they should appear at hitY
+  // Travel time = hitY/speed seconds
+  const travelMs=(hw.hitY/hw.speed)*1000;
+
+  if(hw.schedIv) clearInterval(hw.schedIv);
+  let stepIdx=0;
+  const spawn=()=>{
+    if(!hw.running) return;
+    const s=stepIdx%steps;
+    const hitAt=performance.now()+travelMs;
+    ROWS.forEach(v=>{
+      if(p.rows[v]&&p.rows[v][s]) {
+        hw.notes.push({v,hitAt,y:-20,hit:false,missed:false,lane:LANES.indexOf(v)});
+        hw.totalNotes++;
+      }
+    });
+    stepIdx++;
+    if(stepIdx%steps===0) hw.loopCount++;
+    // Play sound at hitAt time using Web Audio
+    const waTime=aCtx.currentTime+travelMs/1000;
+    ROWS.forEach(v=>{if(p.rows[v]&&p.rows[v][s]) playBuf(v,waTime,2);});
+  };
+  spawn();
+  hw.schedIv=setInterval(spawn,stepMs);
+}
+
+function hwLoop(now) {
+  if(!hw.running) return;
+  const canvas=$('highway-canvas'); if(!canvas) return;
+  const elapsed=(now-hw.spawnTime)/1000;
+
+  // Move notes
+  hw.notes.forEach(n=>{
+    const timeToHit=(n.hitAt-performance.now())/1000;
+    n.y=hw.hitY-timeToHit*hw.speed;
+  });
+
+  // Miss check
+  hw.notes.forEach(n=>{
+    if(!n.hit&&!n.missed&&performance.now()>n.hitAt+HIT_WINDOW_GOOD) {
+      n.missed=true; hw.miss++; hw.combo=0;
+      updateHwUI(); spawnFeedback(n.lane,'KAÇTI','#ff4444');
+    }
+  });
+
+  // Cull old notes
+  hw.notes=hw.notes.filter(n=>!n.missed||(performance.now()-n.hitAt<800));
+  hw.notes=hw.notes.filter(n=>!n.hit||(performance.now()-n.hitAt<500));
+
+  hwRender();
+  hw.rafId=requestAnimationFrame(hwLoop);
+}
+
+function hwRender() {
+  const canvas=$('highway-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const laneW=w/4;
+  // Lane backgrounds
+  LANES.forEach((v,i)=>{
+    const x=i*laneW;
+    const col=LANE_COLORS[v];
+    const grad=ctx.createLinearGradient(x,0,x,h);
+    grad.addColorStop(0,col+'08'); grad.addColorStop(1,col+'18');
+    ctx.fillStyle=grad; ctx.fillRect(x,0,laneW,h);
+    // Lane dividers
+    if(i>0){ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  });
+
+  // Hit line
+  ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(0,hw.hitY);ctx.lineTo(w,hw.hitY);ctx.stroke();ctx.setLineDash([]);
+
+  // Notes
+  hw.notes.forEach(n=>{
+    if(n.hit||n.missed) return;
+    const x=n.lane*laneW+laneW/2;
+    const col=LANE_COLORS[n.v];
+    const r=18;
+    // Glow
+    const grd=ctx.createRadialGradient(x,n.y,0,x,n.y,r*2);
+    grd.addColorStop(0,col+'aa');grd.addColorStop(1,'transparent');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.arc(x,n.y,r*2,0,Math.PI*2);ctx.fill();
+    // Note circle
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,n.y,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.stroke();
+    // Letter
+    ctx.fillStyle='#000';ctx.font='bold 14px "Bebas Neue",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(n.v,x,n.y);
+  });
+}
+
+function hwHit(v, padEl) {
+  if(!hw.running) return;
+  playSound(v);
+  if(padEl) { padEl.classList.add('hit'); setTimeout(()=>padEl.classList.remove('hit'),100); }
+
+  const now=performance.now();
+  let bestNote=null, bestDiff=Infinity;
+  hw.notes.forEach(n=>{
+    if(n.v===v&&!n.hit&&!n.missed){
+      const diff=Math.abs(now-n.hitAt);
+      if(diff<bestDiff){bestDiff=diff;bestNote=n;}
+    }
+  });
+
+  if(!bestNote||bestDiff>HIT_WINDOW_GOOD) {
+    // Early hit or no note
+    hw.combo=0; updateHwUI(); return;
+  }
+
+  bestNote.hit=true;
+  const lane=bestNote.lane;
+  if(bestDiff<=HIT_WINDOW_PERFECT) {
+    hw.perfect++;hw.score+=100*(1+Math.floor(hw.combo/5));hw.combo++;
+    spawnFeedback(lane,'MÜKEMMEL',VC[v]);
+  } else {
+    hw.good++;hw.score+=50;hw.combo++;
+    spawnFeedback(lane,'İYİ',VC[v]+'aa');
+  }
+  if(hw.combo>hw.maxCombo) hw.maxCombo=hw.combo;
+  updateHwUI();
+}
+
+function spawnFeedback(lane,text,color) {
+  const wrap=$('highway-canvas-wrap'); if(!wrap) return;
+  const canvas=$('highway-canvas'); if(!canvas) return;
+  const laneW=canvas.width/4;
+  const f=document.createElement('div');f.className='hit-feedback';
+  f.textContent=text;f.style.color=color;
+  f.style.left=(lane*laneW+laneW/2-30)+'px';
+  f.style.top=(canvas.height-80-60)+'px';
+  wrap.appendChild(f);
+  setTimeout(()=>f.remove(),600);
+  // Combo pulse
+  const cd=$('combo-display'); if(cd){
+    cd.textContent=hw.combo+'x';
+    cd.classList.add('pop');setTimeout(()=>cd.classList.remove('pop'),120);
+  }
+}
+
+function updateHwUI() {
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+  set('hw-score',hw.score);set('hw-perfect',hw.perfect);set('hw-good',hw.good);set('hw-miss',hw.miss);
+  const cd=$('combo-display');if(cd)cd.textContent=hw.combo+'x';
+}
+
+// ══════════════════════════════════════════════════════
+//  MIC / SCORING
+// ══════════════════════════════════════════════════════
+let micState={listening:false,stream:null,analyser:null,timer:null,samples:[],start:null,timeout:null,mCtx:null};
+let selectedMicPattern='sofyan';
+
+function toggleMic() {
+  if(micState.listening) stopMic();
+  else startMicWithCountdown();
+}
+
+function startMicWithCountdown() {
+  // Seçili ritim kalıbını göster
+  const pat=DEFAULT_PATTERNS.find(p=>p.id===selectedMicPattern)||DEFAULT_PATTERNS[0];
+  const cdPat=$('mic-cd-pattern');
+  if(cdPat){
+    cdPat.innerHTML='';
+    const steps=pat.rows.D.length;
+    const ROWS_ORDER=['D','T','K','S'];
+    // Her adımda hangi vuruş var?
+    for(let i=0;i<steps;i++){
+      let hit=null;
+      ROWS_ORDER.forEach(v=>{if(pat.rows[v]&&pat.rows[v][i])hit=v;});
+      const chip=document.createElement('div');
+      chip.className='mic-cd-chip';
+      chip.textContent=hit||'·';
+      chip.style.borderColor=hit?VC[hit]:'rgba(255,255,255,.1)';
+      chip.style.color=hit?VC[hit]:'rgba(255,255,255,.2)';
+      chip.style.background=hit?VC[hit]+'18':'transparent';
+      if(i>0&&i%4===0) chip.style.marginLeft='8px';
+      cdPat.appendChild(chip);
+    }
+  }
+
+  let cd=3;
+  const cdNum=$('mic-cd-num');
+  const overlay=$('mic-countdown');
+  overlay.classList.add('show');
+  if(cdNum) cdNum.textContent=cd;
+
+  // Click sayım sesini çal
+  if(aCtx.state==='suspended') aCtx.resume();
+  playClick(aCtx.currentTime, true);
+
+  const tick=setInterval(()=>{
+    cd--;
+    if(cd<=0){
+      clearInterval(tick);
+      overlay.classList.remove('show');
+      startMic();
+      return;
+    }
+    if(cdNum) cdNum.textContent=cd;
+    playClick(aCtx.currentTime, cd===1);
+  },1000);
+}
+
+function startMic() {
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    micState.stream=stream; micState.samples=[]; micState.start=Date.now(); micState.listening=true;
+    micState.mCtx=new AudioContext();
+    const src=micState.mCtx.createMediaStreamSource(stream);
+    micState.analyser=micState.mCtx.createAnalyser(); micState.analyser.fftSize=512;
+    src.connect(micState.analyser);
+    $('mic-icon').textContent='🔴';
+    $('mic-status-text').textContent='DİNLENİYOR';
+    $('mic-ring-progress').style.stroke='var(--tek)';
+    $('mic-toggle-btn').textContent='⏹ DURDUR'; $('mic-toggle-btn').classList.add('active');
+    let elapsed=0;
+    micState.timer=setInterval(()=>{
+      if(!micState.analyser) return;
+      // Time domain RMS
+      const tb=new Uint8Array(micState.analyser.frequencyBinCount);
+      micState.analyser.getByteTimeDomainData(tb);
+      let rms=0; for(let i=0;i<tb.length;i++){const v=(tb[i]-128)/128;rms+=v*v;}
+      rms=Math.sqrt(rms/tb.length);
+      // FFT for onset detection
+      const fb=new Uint8Array(micState.analyser.frequencyBinCount);
+      micState.analyser.getByteFrequencyData(fb);
+      const bassEnergy=Array.from(fb.slice(0,8)).reduce((a,b)=>a+b,0)/8;
+      const midEnergy=Array.from(fb.slice(8,40)).reduce((a,b)=>a+b,0)/32;
+      micState.samples.push({rms,bassEnergy,midEnergy,t:Date.now()-micState.start});
+      // UI
+      const vb=$('vol-bar'); if(vb) vb.style.width=Math.min(rms*8,1)*100+'%';
+      elapsed=Math.round((Date.now()-micState.start)/1000);
+      const mt=$('mic-timer'); if(mt) mt.textContent=`${elapsed}s / 45s`;
+      // Progress ring
+      const prog=346*(elapsed/45);
+      $('mic-ring-progress').setAttribute('stroke-dasharray',`${prog} 346`);
+    },50);
+    micState.timeout=setTimeout(()=>{if(micState.listening)stopMic();},45000);
+  }).catch(()=>{
+    toast('Mikrofon izni gerekli!');
+  });
+}
+
+function stopMic() {
+  if(micState.stream) micState.stream.getTracks().forEach(t=>t.stop());
+  clearInterval(micState.timer); clearTimeout(micState.timeout);
+  if(micState.mCtx) micState.mCtx.close();
+  micState.listening=false;
+  $('mic-icon').textContent='🎙️';
+  $('mic-status-text').textContent='BAŞLAMAK İÇİN TIK';
+  $('mic-ring-progress').style.stroke='var(--gold)';
+  $('mic-ring-progress').setAttribute('stroke-dasharray','0 346');
+  $('mic-toggle-btn').textContent='MİKROFONU AÇ'; $('mic-toggle-btn').classList.remove('active');
+  $('mic-timer').textContent='';
+  $('vol-bar').style.width='0%';
+  if(micState.samples.length>30) scoreSession();
+  micState.samples=[];
+}
+
+function scoreSession() {
+  const s=micState.samples;
+  const rmsArr=s.map(x=>x.rms);
+  const avg=rmsArr.reduce((a,b)=>a+b,0)/rmsArr.length;
+
+  // Onset detection: find peaks via first derivative
+  const onsets=[];
+  for(let i=2;i<rmsArr.length;i++){
+    if(rmsArr[i]>rmsArr[i-1]*1.5&&rmsArr[i]>avg*1.6&&rmsArr[i]-rmsArr[i-1]>0.008) {
+      onsets.push({t:s[i].t,bass:s[i].bassEnergy,mid:s[i].midEnergy});
+    }
+  }
+
+  // Rhythm regularity: compute IOI (inter-onset intervals) variance
+  let rhythmScore=50;
+  if(onsets.length>4) {
+    const iois=onsets.slice(1).map((o,i)=>o.t-onsets[i].t);
+    const avgIoi=iois.reduce((a,b)=>a+b,0)/iois.length;
+    const variance=iois.reduce((a,b)=>a+(b-avgIoi)**2,0)/iois.length;
+    const cv=Math.sqrt(variance)/Math.max(1,avgIoi); // coefficient of variation
+    rhythmScore=Math.max(10,Math.min(100,Math.round(100-cv*120)));
+  }
+
+  // Hit strength
+  const peakAvg=onsets.length?onsets.reduce((a,o)=>a+o.bass,0)/onsets.length:0;
+  const hitScore=Math.min(100,Math.round(peakAvg*1.5));
+
+  // Energy
+  const energyScore=Math.min(100,Math.round(avg*350));
+
+  // Tempo consistency (compare onset rate to expected)
+  const pat=DEFAULT_PATTERNS.find(p=>p.id===selectedMicPattern)||DEFAULT_PATTERNS[0];
+  const expectedIoi=(60/pat.tempo/4)*1000; // 16th note
+  let tempoScore=60;
+  if(onsets.length>4){
+    const iois=onsets.slice(1).map((o,i)=>o.t-onsets[i].t);
+    const medIoi=iois.sort((a,b)=>a-b)[Math.floor(iois.length/2)];
+    // Find nearest multiple of expectedIoi
+    const ratio=Math.round(medIoi/expectedIoi);
+    const expected=ratio*expectedIoi;
+    const err=Math.abs(medIoi-expected)/expected;
+    tempoScore=Math.max(10,Math.min(100,Math.round(100-err*200)));
+  }
+
+  const overall=Math.max(5,Math.min(100,Math.round(rhythmScore*.35+hitScore*.25+tempoScore*.25+energyScore*.15)));
+
+  // Grade
+  const grade=overall>=90?'🏆 MÜKEMMELİ':overall>=75?'⭐ BÜYÜK BAŞARI':overall>=60?'👍 İYİ':overall>=45?'📈 GELİŞİYOR':'💪 DEVAM ET';
+
+  // ── Geri bildirim oluştur ──
+  const feedbacks=[];
+
+  // Ritim geri bildirimi
+  if(rhythmScore>=85){
+    feedbacks.push({icon:'✅',label:'Ritim Sürekliliği',color:'var(--ka)',text:'Vuruşlarını çok düzenli tutuyorsun. Ritim akışı harika!'});
+  } else if(rhythmScore>=60){
+    feedbacks.push({icon:'⚠️',label:'Ritim Sürekliliği',color:'var(--gold)',text:'Bazı vuruşlar arasındaki boşluklar eşit değil. Metronoma eşlik ederek aradaki boşlukları düzelt.'});
+  } else {
+    feedbacks.push({icon:'❌',label:'Ritim Sürekliliği',color:'var(--tek)',text:'Vuruşlar arası mesafe çok değişken. Önce sadece Dom vuruşunu metronoma eşleyerek pratik yap.'});
+  }
+
+  // Vuruş gücü
+  if(hitScore>=80){
+    feedbacks.push({icon:'✅',label:'Vuruş Gücü',color:'var(--ka)',text:'Vuruşların net ve güçlü geliyor. Dom sesi dolu ve belirgin.'});
+  } else if(hitScore>=50){
+    feedbacks.push({icon:'⚠️',label:'Vuruş Gücü',color:'var(--gold)',text:'Vuruşların biraz hafif kalıyor. Dom\'u daha merkeze ve biraz daha güçlü vur.'});
+  } else {
+    feedbacks.push({icon:'❌',label:'Vuruş Gücü',color:'var(--tek)',text:'Mikrofon sesi çok düşük algılıyor. Darbukayı mikrofona yaklaştır veya daha güçlü vur.'});
+  }
+
+  // Tempo
+  if(tempoScore>=80){
+    feedbacks.push({icon:'✅',label:'Tempo Tutarlılığı',color:'var(--ka)',text:'Tempoyu çok iyi korumuşsun. Ritim boyunca hız sabit kalmış.'});
+  } else if(tempoScore>=55){
+    feedbacks.push({icon:'⚠️',label:'Tempo Tutarlılığı',color:'var(--gold)',text:'Tempo zaman zaman kayıyor. Önce yavaş bir BPM\'de çalıştır, tempoyu sabitlettikten sonra hızlan.'});
+  } else {
+    feedbacks.push({icon:'❌',label:'Tempo Tutarlılığı',color:'var(--tek)',text:'Tempo çok tutarsız. Metronom ile birlikte çal ve her vuruşta tıklama sesine kilitle.'});
+  }
+
+  // Enerji
+  if(energyScore<40){
+    feedbacks.push({icon:'💡',label:'İpucu',color:'var(--sek)',text:'Bilek serbest olsun, omuz gergin değil. Rahat bir oturuşla vuruş gücü kendiliğinden artar.'});
+  } else if(overall>=80){
+    feedbacks.push({icon:'🎯',label:'Sıradaki Hedef',color:'var(--sek)',text:'Bu kadar iyi çalıyorsan şimdi daha hızlı bir tempo veya farklı ritim dene!'});
+  }
+
+  // UI güncelle
+  $('result-score').textContent=overall;
+  $('result-grade').textContent=grade;
+  $('r-rhythm').textContent=rhythmScore;$('r-hit').textContent=hitScore;
+  $('r-tempo').textContent=tempoScore;$('r-energy').textContent=energyScore;
+
+  // Feedback card
+  const fc=$('feedback-card'), fi=$('feedback-items');
+  if(fc&&fi){
+    fi.innerHTML='';
+    feedbacks.forEach(f=>{
+      const item=document.createElement('div'); item.className='fb-item';
+      item.innerHTML=`<div class="fb-icon">${f.icon}</div><div class="fb-body"><div class="fb-label" style="color:${f.color}">${f.label}</div><div class="fb-text">${f.text}</div></div>`;
+      fi.appendChild(item);
+    });
+    fc.classList.add('show');
+  }
+
+  // Save session
+  const dur=Math.round((Date.now()-micState.start)/1000);
+  const session={score:overall,rhythm:rhythmScore,hit:hitScore,tempo:tempoScore,energy:energyScore,
+    date:new Date().toLocaleDateString('tr'),pattern:selectedMicPattern,duration:dur};
+  state.sessions.push(session);
+  if(state.sessions.length>100) state.sessions.shift();
+
+  // Update mastery
+  if(!state.masteryScores[selectedMicPattern]) state.masteryScores[selectedMicPattern]={score:0,sessions:0,best:0};
+  const m=state.masteryScores[selectedMicPattern];
+  m.sessions++; m.score=Math.round((m.score*(m.sessions-1)+overall)/m.sessions);
+  m.best=Math.max(m.best,overall);
+
+  // XP
+  addXP(Math.round(overall/5));
+  updateStreakAndSave();
+  renderMicHistory();
+}
+
+function addXP(amount) {
+  state.xp=(state.xp||0)+amount;
+  // Level up at 100*level XP
+  while(state.xp >= xpForLevel(state.level)) {
+    state.xp-=xpForLevel(state.level); state.level++;
+    toast(`Seviye ${state.level}! 🎉`);
+  }
+}
+function xpForLevel(lv) { return 100*lv; }
+
+function updateStreakAndSave() {
+  const today=new Date().toDateString();
+  if(state.lastSessionDate!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    if(state.lastSessionDate===yesterday) state.streak=(state.streak||0)+1;
+    else if(state.lastSessionDate!==today) state.streak=1;
+    state.lastSessionDate=today;
+  }
+  save();
+}
+
+function renderMicHistory() {
+  const hl=$('mic-history'); if(!hl) return; hl.innerHTML='';
+  const recent=[...state.sessions].reverse().slice(0,6);
+  if(!recent.length){hl.innerHTML='<div style="font-size:11px;color:var(--text3);text-align:center;padding:16px;">Henüz seans yok.</div>';return;}
+  recent.forEach(s=>{
+    const pn=DEFAULT_PATTERNS.find(p=>p.id===s.pattern)?.name||s.pattern;
+    const row=document.createElement('div'); row.className='history-row';
+    row.innerHTML=`<div class="history-score">${s.score}</div><div class="history-info"><div class="history-name">${pn}</div><div class="history-date">${s.date}</div></div><div class="history-dur">${s.duration}s</div>`;
+    hl.appendChild(row);
+  });
+}
+
+// ── Gelişim Page ───────────────────────────────────────
+function renderGelisim() {
+  const done=state.doneLessons.length;
+  const avgScore=state.sessions.length?Math.round(state.sessions.reduce((a,b)=>a+b.score,0)/state.sessions.length):0;
+  const best=state.sessions.length?Math.max(...state.sessions.map(s=>s.score)):0;
+  const lv=state.level||1;
+  const xp=state.xp||0;
+  const xpNext=xpForLevel(lv);
+
+  // Level ring
+  const circ=2*Math.PI*46;
+  const arc=$('level-arc');if(arc)arc.setAttribute('stroke-dasharray',`${circ*xp/xpNext} ${circ}`);
+  $('level-num').textContent=lv;
+
+  // Streak
+  $('streak-num').textContent=state.streak||0;
+  $('streak-fire').textContent=state.streak>=7?'🔥':state.streak>=3?'🌟':'💧';
+
+  // XP bar
+  $('xp-current').textContent=xp; $('xp-next').textContent=xpNext;
+  $('xp-remain').textContent=xpNext-xp;
+  $('xp-bar-fill').style.width=(xp/xpNext*100)+'%';
+
+  // Stats
+  const sg=$('stat-grid'); if(!sg) return; sg.innerHTML='';
+  [{l:'Toplam Seans',v:state.sessions.length,c:'var(--gold)'},
+   {l:'Ort. Puan',v:avgScore||'—',c:'var(--ka)'},
+   {l:'En Yüksek',v:best||'—',c:'var(--tek)'},
+   {l:'Ders',v:`${done}/${LESSONS.length}`,c:'var(--sek)'}
+  ].forEach(({l,v,c})=>{
+    const d=document.createElement('div');d.className='stat-card';
+    d.innerHTML=`<div class="stat-val" style="color:${c}">${v}</div><div class="stat-lbl">${l}</div>`;
+    sg.appendChild(d);
+  });
+
+  // Mastery
+  const ml=$('mastery-list'); if(ml){
+    ml.innerHTML='';
+    DEFAULT_PATTERNS.forEach(p=>{
+      const m=state.masteryScores[p.id];
+      const score=m?m.best:0;
+      const stars=score>=90?'★★★':score>=70?'★★☆':score>=50?'★☆☆':'☆☆☆';
+      const col=score>=90?'var(--gold)':score>=70?'var(--ka)':score>=50?'var(--tek)':'var(--border2)';
+      const row=document.createElement('div');row.className='mastery-row';
+      row.innerHTML=`<div class="mastery-name">${p.name}</div><div class="mastery-bar-bg"><div class="mastery-bar-fill" style="width:${score}%;background:${col}"></div></div><div class="mastery-stars" style="color:${col}">${stars}</div>`;
+      ml.appendChild(row);
+    });
+  }
+
+  // Mini bars
+  const bars=$('mini-bars'); if(bars){
+    bars.innerHTML='';
+    const rec=state.sessions.slice(-10);
+    if(!rec.length){bars.innerHTML='<div style="font-size:10px;color:var(--text3);align-self:center;width:100%;text-align:center">Seans yok</div>';}
+    else{const mx=Math.max(...rec.map(s=>s.score),1);rec.forEach((s,i)=>{
+      const w=document.createElement('div');w.className='mini-bar-wrap';
+      const b=document.createElement('div');b.className='mini-bar';
+      b.style.height=Math.round(s.score/mx*52)+'px';
+      b.style.background=i===rec.length-1?'var(--gold)':'rgba(245,166,35,.3)';
+      const lbl=document.createElement('div');lbl.className='mini-bar-val';lbl.textContent=s.score;
+      w.appendChild(b);w.appendChild(lbl);bars.appendChild(w);
+    });}
+  }
+
+  // Badges
+  const bg=$('badge-grid'); if(bg){
+    bg.innerHTML='';
+    BADGES.forEach(b=>{
+      const earned=b.cond(state);
+      const d=document.createElement('div');d.className='badge-card'+(earned?' earned':'');
+      d.innerHTML=`<div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div>`;
+      bg.appendChild(d);
+    });
+  }
+}
+
+// ── Community Page ─────────────────────────────────────
+async function renderCommunity(tab='popular') {
+  const list=$('community-list'); if(!list) return;
+  // storage API yoksa fallback
+  if(!window.storage){
+    list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3)">Topluluk özelliği bu ortamda desteklenmiyor. Ritimlerinizi "Kopyala" ile paylaşabilirsiniz.</div>';
+    return;
+  }
+  list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3)">Yükleniyor...</div>';
+  try {
+    const result=await window.storage.list('comm_',true);
+    const items=[];
+    for(const key of (result?.keys||[])){
+      try{const r=await window.storage.get(key,true);if(r)items.push(JSON.parse(r.value));}catch(e){}
+    }
+    let sorted=items;
+    if(tab==='popular') sorted=[...items].sort((a,b)=>(b.likes||0)-(a.likes||0));
+    else if(tab==='recent') sorted=[...items].sort((a,b)=>b.ts-a.ts);
+    else sorted=items.filter(x=>x.author===getAuthorId());
+    list.innerHTML='';
+    if(!sorted.length){list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3)">Henüz paylaşılan ritim yok. İlk sen ol!</div>';return;}
+    sorted.slice(0,20).forEach(item=>{
+      const card=document.createElement('div');card.className='comm-card';
+      const bg=item.color||'var(--gold)';
+      card.innerHTML=`
+        <div class="comm-card-icon" style="background:${bg}22;color:${bg}">${item.icon||'🥁'}</div>
+        <div class="comm-card-info">
+          <div class="comm-card-name">${item.name}</div>
+          <div class="comm-card-meta">${item.olcu||''} · ${item.tempo||''} BPM · ${item.steps||16} adım</div>
+        </div>
+        <div class="comm-card-likes">❤️ ${item.likes||0}</div>
+      `;
+      card.onclick=()=>commImport(item);
+      list.appendChild(card);
+    });
+  } catch(e) {
+    list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3)">Topluluk verisi yüklenemedi.</div>';
+  }
+}
+
+function getAuthorId() {
+  let aid=localStorage.getItem('drb_author');
+  if(!aid){aid='user_'+Math.random().toString(36).slice(2,8);localStorage.setItem('drb_author',aid);}
+  return aid;
+}
+
+async function commShareCurrent() {
+  const p=cur();
+  if(!window.storage){toast('Bu ortamda paylaşım desteklenmiyor.');return;}
+  const id='comm_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+  const catColors={'Arap Ritmi':'#e84040','Oyun Havası':'#2ecf8a','Aksak':'#8b5cf6','Klasik':'#f5a623','Usul':'#f5a623','Özel':'#2ecf8a'};
+  const col=catColors[p.cat]||'#f5a623';
+  const item={id,name:p.name,olcu:p.olcu,tempo:p.tempo,steps:getSteps(p),rows:p.rows,
+    cat:p.cat||'',info:p.info||'',color:col,icon:'🥁',author:getAuthorId(),ts:Date.now(),likes:0};
+  try{
+    await window.storage.set(id,JSON.stringify(item),true);
+    toast('Ritim toplulukla paylaşıldı! 🎉');
+    renderCommunity('recent');
+  } catch(e){toast('Paylaşım hatası.');}
+}
+
+async function commImport(item) {
+  const id='custom_'+Date.now();
+  const p={id,name:item.name+' (Topluluk)',cat:item.cat||'Topluluk',yore:'',tur:'',
+    olcu:item.olcu,tempo:item.tempo,info:item.info||'',rows:JSON.parse(JSON.stringify(item.rows)),editable:true};
+  state.customPatterns.push(p);save();curId=id;
+  toast('Ritim kütüphanene eklendi!');
+  showPage('metro');
+}
+
+// ── Share modal ────────────────────────────────────────
+function openShareModal() {
+  const p=cur();
+  const data=btoa(encodeURIComponent(JSON.stringify({n:p.name,o:p.olcu,t:p.tempo,r:p.rows})));
+  const link=location.href.split('?')[0]+'?r='+data;
+  $('share-link-input').value=link;
+  $('share-modal').classList.add('open');
+}
+function closeShareModal(){$('share-modal').classList.remove('open');}
+function copyShareLink(){navigator.clipboard.writeText($('share-link-input').value).then(()=>toast('Link kopyalandı! 📋'));closeShareModal();}
+
+// Check URL for shared rhythm
+function checkSharedRhythm() {
+  const p=new URLSearchParams(location.search).get('r');
+  if(!p) return;
+  try{
+    const d=JSON.parse(decodeURIComponent(atob(p)));
+    const id='shared_'+Date.now();
+    state.customPatterns.push({id,name:d.n+' (Paylaşılan)',cat:'Paylaşılan',yore:'',tur:'',olcu:d.o,tempo:d.t,rows:d.r,editable:true});
+    save();curId=id;toast('Paylaşılan ritim yüklendi!');
+  }catch(e){}
+}
+
+// ── Toast ──────────────────────────────────────────────
+function toast(msg) {
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Navigation ─────────────────────────────────────────
+let activePage='metro';
+function showPage(name) {
+  activePage=name;
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $$('.nav-btn').forEach(b=>{b.classList.toggle('active',b.dataset.page===name);});
+  const pg=$(`${name}-page`); if(pg) pg.classList.add('active');
+  if(name==='metro') renderAll();
+  if(name==='learn') initHighway();
+  if(name==='gelisim') renderGelisim();
+  if(name==='community') renderCommunity('popular');
+  if(name==='mic'){
+    // Populate mic pattern select
+    const sel=$('mic-rhythm-sel'); if(sel){
+      sel.innerHTML='';
+      DEFAULT_PATTERNS.forEach(p=>{
+        const o=document.createElement('option');o.value=p.id;o.textContent=`${p.name} (${p.olcu})`;
+        if(p.id===selectedMicPattern)o.selected=true;sel.appendChild(o);
+      });
+      sel.onchange=e=>selectedMicPattern=e.target.value;
+    }
+    renderMicHistory();
+  }
+}
+
+// ── Init ───────────────────────────────────────────────
+function init() {
+  checkSharedRhythm();
+
+  // Nav
+  $$('.nav-btn').forEach(b=>{b.onclick=()=>showPage(b.dataset.page);});
+
+  // Sidebar new btn
+  $('new-btn').onclick=addNewPattern;
+
+  // Tempo slider
+  initTempoSlider();
+
+  // Play btn
+  $('play-btn').onclick=togglePlay;
+
+  // Copy & Share
+  $('copy-btn').onclick=()=>{
+    const p=cur();const cl=JSON.parse(JSON.stringify(p));
+    cl.id='custom_'+Date.now();cl.name=p.name+' (Kopya)';cl.editable=true;
+    state.customPatterns.push(cl);save();curId=cl.id;renderAll();toast('Ritim kopyalandı!');
+  };
+  $('share-btn').onclick=openShareModal;
+
+  // Community tabs
+  $$('.comm-tab').forEach(b=>{
+    b.onclick=()=>{$$('.comm-tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderCommunity(b.dataset.tab);};
+  });
+  $('comm-share-btn').onclick=commShareCurrent;
+
+  // Countdown overlay click to cancel
+  $('countdown-overlay').onclick=()=>stopPlay();
+
+  // Load initial
+  loadPattern('sofyan');
+  showPage('metro');
+
+  // Update streak check
+  updateStreakAndSave();
+}
+
+// ── START ──────────────────────────────────────────────
+init();
+
+// ── Public API ─────────────────────────────────────────
+return {
+  playSound, togglePlay, stopPlay,
+  closeShareModal, copyShareLink, toggleMic,
+  openShareModal
+};
+})();
+</script>
+</body>
+</html>
